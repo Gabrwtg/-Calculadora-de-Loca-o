@@ -1,0 +1,128 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora de Locação</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background-color: #f5f5f5;
+    }
+    .container {
+      max-width: 480px;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    h1 {
+      font-size: 20px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    label {
+      display: block;
+      margin-top: 10px;
+      font-size: 14px;
+    }
+    input {
+      padding: 10px;
+      margin-top: 5px;
+      width: 100%;
+      font-size: 16px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+    button {
+      margin-top: 20px;
+      padding: 12px;
+      width: 100%;
+      font-size: 16px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #0056b3;
+    }
+    #resultado {
+      margin-top: 20px;
+      font-weight: bold;
+      font-size: 16px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Calculadora de Valor de Locação</h1>
+
+    <label>Data de Entrada:
+      <input type="date" id="dataEntrada">
+    </label>
+    <label>Hora de Entrada:
+      <input type="time" id="horaEntrada">
+    </label>
+
+    <label>Data de Saída:
+      <input type="date" id="dataSaida">
+    </label>
+    <label>Hora de Saída:
+      <input type="time" id="horaSaida">
+    </label>
+
+    <label>Valor Diária (sem pernoite):
+      <input type="number" id="diaria" value="3726">
+    </label>
+    <label>Valor Diária com Pernoite:
+      <input type="number" id="pernoite" value="5599.80">
+    </label>
+
+    <button onclick="calcular()">Calcular Total</button>
+
+    <div id="resultado"></div>
+  </div>
+
+  <script>
+    function calcular() {
+      const dataEntrada = document.getElementById("dataEntrada").value;
+      const horaEntrada = document.getElementById("horaEntrada").value;
+      const dataSaida = document.getElementById("dataSaida").value;
+      const horaSaida = document.getElementById("horaSaida").value;
+      const diaria = parseFloat(document.getElementById("diaria").value);
+      const pernoite = parseFloat(document.getElementById("pernoite").value);
+
+      if (!dataEntrada || !horaEntrada || !dataSaida || !horaSaida) {
+        document.getElementById("resultado").textContent = "Preencha todos os campos.";
+        return;
+      }
+
+      const entrada = new Date(`${dataEntrada}T${horaEntrada}`);
+      const saida = new Date(`${dataSaida}T${horaSaida}`);
+
+      const diffMs = saida - entrada;
+      if (diffMs <= 0) {
+        document.getElementById("resultado").textContent = "A data de saída deve ser após a entrada.";
+        return;
+      }
+
+      const diffDias = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+      const horasExtras = (diffMs % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60);
+      const pernoites = diffDias;
+      const diariaExtra = horasExtras > 0 ? 1 : 0;
+
+      const total = (pernoites * pernoite) + (diariaExtra * diaria);
+
+      document.getElementById("resultado").textContent = `Valor total da locação: R$ ${total.toFixed(2).replace('.', ',')}`;
+    }
+  </script>
+</body>
+</html>
